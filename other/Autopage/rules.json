@@ -33,7 +33,7 @@
 	},
 	"谷歌搜索 - 手机版": {
 		"host": "/^www\\.google\\./",
-		"url": "return (fun.lp() == '/search' && (!fun.indexOF('tbm=','s') || (fun.indexOF('tbm=nws','s') || fun.indexOF('tbm=vid','s') || fun.indexOF('tbm=bks','s'))) && (fun.indexOF('sclient=mobile','s') || fun.isMobile()))",
+		"url": "return (fun.lp() == '/search' && !fun.indexOF('udm=50','s') && (!fun.indexOF('tbm=','s') || (fun.indexOF('tbm=nws','s') || fun.indexOF('tbm=vid','s') || fun.indexOF('tbm=bks','s'))) && (fun.indexOF('sclient=mobile','s') || fun.isMobile()))",
 		"pager": {
 			"type": 2,
 			"nextL": "#botstuff a[jsaction][href][aria-label]>div",
@@ -42,7 +42,7 @@
 	},
 	"谷歌搜索": {
 		"host": "/^www\\.google\\./",
-		"url": "return (fun.lp() == '/search' && (!fun.indexOF('tbm=','s') || (fun.indexOF('tbm=nws','s') || fun.indexOF('tbm=vid','s') || fun.indexOF('tbm=bks','s'))))",
+		"url": "return (fun.lp() == '/search' && !fun.indexOF('udm=50','s') && (!fun.indexOF('tbm=','s') || (fun.indexOF('tbm=nws','s') || fun.indexOF('tbm=vid','s') || fun.indexOF('tbm=bks','s'))))",
 		"history": true,
 		"retry": 3000,
 		"pager": {
