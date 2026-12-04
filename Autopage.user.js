@@ -10,6 +10,7 @@
 // @description:zh-TW  ⭐無縫加載 下一頁內容 至網頁底部（類似瀑布流，无限滚动，無需手働點擊下一頁）⭐，支持各論壇、社交、遊戲、漫畫、小說、學術、搜索引擎(Google、Bing、Yahoo...) 等網站~
 // @description:ru  ⭐Плавно добавляет содержимое следующей страницы к нижней части (как водопад, неограниченная прокрутка, не нужно вручную нажимать на следующую страницу) ⭐, поддерживает различные форумы, соцсети, игры, комиксы, романы, научные статьи, поисковики (Google, Bing, Yahoo...) и другие сайты~
 // @match        *://*/*
+// @connect      raw.githubusercontent.com
 // @connect      userscript.xiu2.xyz
 // @connect      userscript.h233.eu.org
 // @connect      bitbucket.org
@@ -93,29 +94,27 @@
 (function() {
     'use strict';
     let urlArr = [ // 外置翻页规则更新地址分流，以确保更新成功率（记得 connect）
-        'https://cdn.jsdmirror.com/gh/XIU2/UserScript/other/Autopage/rules.json',
-        //'https://js.cdn.haah.net/gh/XIU2/UserScript/other/Autopage/rules.json', // 证书过期
-        //'https://raw.kkgithub.com/XIU2/UserScript/master/other/Autopage/rules.json', // 超时
-        //'https://gcore.jsdelivr.net/gh/XIU2/UserScript/other/Autopage/rules.json',
-        'https://fastly.jsdelivr.net/gh/XIU2/UserScript/other/Autopage/rules.json',
-        //'https://jsd.proxy.aks.moe/gh/XIU2/UserScript/other/Autopage/rules.json',
-        //'https://jsdelivr.pai233.top/gh/XIU2/UserScript/other/Autopage/rules.json',
-        'https://hub.glowp.xyz/https://raw.githubusercontent.com/XIU2/UserScript/master/other/Autopage/rules.json',
-        'https://g.blfrp.cn/https://raw.githubusercontent.com/XIU2/UserScript/master/other/Autopage/rules.json',
-        'https://gh.catmak.name/https://raw.githubusercontent.com/XIU2/UserScript/master/other/Autopage/rules.json',
-        'https://gh-proxy.org/https://raw.githubusercontent.com/XIU2/UserScript/master/other/Autopage/rules.json',
-        'https://hk.gh-proxy.org/https://raw.githubusercontent.com/XIU2/UserScript/master/other/Autopage/rules.json',
+        'https://raw.githubusercontent.com/zedca/UserScript/master/other/Autopage/rules.json',
+        'https://cdn.jsdmirror.com/gh/zedca/UserScript/other/Autopage/rules.json',
+        //'https://js.cdn.haah.net/gh/zedca/UserScript/other/Autopage/rules.json', // 证书过期
+        //'https://raw.kkgithub.com/zedca/UserScript/master/other/Autopage/rules.json', // 超时
+        'https://fastly.jsdelivr.net/gh/zedca/UserScript/other/Autopage/rules.json',
+        'https://hub.glowp.xyz/https://raw.githubusercontent.com/zedca/UserScript/master/other/Autopage/rules.json',
+        'https://g.blfrp.cn/https://raw.githubusercontent.com/zedca/UserScript/master/other/Autopage/rules.json',
+        'https://gh.catmak.name/https://raw.githubusercontent.com/zedca/UserScript/master/other/Autopage/rules.json',
+        'https://gh-proxy.org/https://raw.githubusercontent.com/zedca/UserScript/master/other/Autopage/rules.json',
+        'https://hk.gh-proxy.org/https://raw.githubusercontent.com/zedca/UserScript/master/other/Autopage/rules.json',
     ]
     const urlArr2 = [
-        'https://userscript.h233.eu.org/other/Autopage/rules.json',
-        'https://userscript.xiu2.xyz/other/Autopage/rules.json',
-        'https://bitbucket.org/xiu2/userscript/raw/master/other/Autopage/rules.json',
-        'https://jsd.onmicrosoft.cn/gh/XIU2/UserScript/other/Autopage/rules.json',
-        'https://wget.la/https://raw.githubusercontent.com/XIU2/UserScript/master/other/Autopage/rules.json',
-        'https://ghfast.top/https://raw.githubusercontent.com/XIU2/UserScript/master/other/Autopage/rules.json',
-        //'https://ghproxy.cfd/https://raw.githubusercontent.com/XIU2/UserScript/master/other/Autopage/rules.json', // 超时
-        //'https://raw.dgithub.xyz/XIU2/UserScript/master/other/Autopage/rules.json', // 证书挂了
-        //'https://ghproxy.net/https://raw.githubusercontent.com/XIU2/UserScript/master/other/Autopage/rules.json', // 挂了
+        'https://raw.githubusercontent.com/zedca/UserScript/master/other/Autopage/rules.json',
+        'https://cdn.jsdmirror.com/gh/zedca/UserScript/other/Autopage/rules.json',
+        'https://fastly.jsdelivr.net/gh/zedca/UserScript/other/Autopage/rules.json',
+        'https://jsd.onmicrosoft.cn/gh/zedca/UserScript/other/Autopage/rules.json',
+        'https://wget.la/https://raw.githubusercontent.com/zedca/UserScript/master/other/Autopage/rules.json',
+        'https://ghfast.top/https://raw.githubusercontent.com/zedca/UserScript/master/other/Autopage/rules.json',
+        //'https://ghproxy.cfd/https://raw.githubusercontent.com/zedca/UserScript/master/other/Autopage/rules.json', // 超时
+        //'https://raw.dgithub.xyz/zedca/UserScript/master/other/Autopage/rules.json', // 证书挂了
+        //'https://ghproxy.net/https://raw.githubusercontent.com/zedca/UserScript/master/other/Autopage/rules.json', // 挂了
     ],
           loadMoreExclude1 = ['.smzdm.com','stackoverflow.com'],
           loadMoreExclude2 = ['.steampowered.com','.zcool.com.cn'];
