@@ -44,9 +44,10 @@
 		"host": "/^www\\.google\\./",
 		"url": "return (fun.lp() == '/search' && (!fun.indexOF('tbm=','s') || (fun.indexOF('tbm=nws','s') || fun.indexOF('tbm=vid','s') || fun.indexOF('tbm=bks','s'))))",
 		"history": true,
+		"retry": 3000,
 		"pager": {
 			"nextL": "#pnnext,footer>div:first-child a[aria-label]",
-			"pageE": "id('search')/div | id('rso')/div | //style[not(contains(text(),'table,div,span,p{display:none}'))] | //body//script[@nonce][not(@src)][contains(text(),'_setImagesSrc')]",
+			"pageE": "id('rso')/div | id('search')/div[not(.//div[@id='rso'])] | //style[not(contains(text(),'table,div,span,p{display:none}'))] | //body//script[@nonce][not(@src)][contains(text(),'_setImagesSrc')]",
 			"replaceE": "#navcnt,#rcnt div[role='navigation'],#botstuff div[role='navigation'],#main>footer>div:first-child",
 			"scriptT": 2,
 			"scrollD": 2500

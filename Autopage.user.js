@@ -125,7 +125,8 @@
         ['menu_pause_page', '左键双击网页空白处暂停翻页', '左键双击网页空白处暂停翻页', false],
         ['menu_history', '添加历史记录+修改地址/标题', '添加历史记录+修改地址/标题', true],
         ['menu_rules', '更新外置翻页规则 (定期自动)', '更新外置翻页规则 (定期自动)', {}],
-        ['menu_customRules', '自定义翻页规则', '自定义翻页规则', {}]
+        ['menu_customRules', '自定义翻页规则', '自定义翻页规则', {}],
+        ['menu_notification', '通知方式：页面轻提示', '通知方式：系统通知', 'toast'] // toast | system | console
     ], menuId = [], webType = 0, curSite = {SiteTypeID: 0}, DBSite, DBSite2, DBSiteNow, pausePage = true, pageNum = {now: 1, _now: 1}, urlC = false, nowLocation = '', lp = location.pathname, scriptHandler;
     urlArr.push(...urlArr2); // 合并数组
     window.autoPage = {lp: ()=>location.pathname, indexOF: indexOF, isMobile: isMobile, isUrlC: isUrlC, isPager: isPager, isTitle: isTitle, blank: forceTarget, getAll: getAll, getOne: getOne, getAllXpath: getAllXpath, getXpath: getXpath, getAllCSS: getAllCSS, getCSS: getCSS, getNextE: getNextE, getNextEP: getNextEP, getNextSP: getNextSP, getNextEPN: getNextEPN, getNextUPN: getNextUPN, getNextUP: getNextUP, getNextF: getNextF, getSearch: getSearch, getCookie: getCookie, insStyle: insStyle, insScript: insScript, cleanuEvent: cleanuEvent, src_bF: src_bF, xs_bF: xs_bF, pageNumIncrement: pageNumIncrement}
@@ -175,6 +176,9 @@
 
             } else if (menuAll[i][0] === 'menu_customRules') {
                 menuId[i] = GM_registerMenuCommand(`#️⃣ ${menuAll[i][1]}`, function(){customRules()});
+
+            } else if (menuAll[i][0] === 'menu_notification') {
+                menuId[i] = GM_registerMenuCommand(`🔔 通知方式：${notificationName(menuAll[i][3])} (点击切换)`, function(){menu_notification_switch()});
 
             } else {
                 menuId[i] = GM_registerMenuCommand(`${menuAll[i][3]?'✅':'❌'} ${menuAll[i][1]}`, function(){menu_switch(menuAll[i][3], menuAll[i][0], menuAll[i][2])});
@@ -1142,7 +1146,7 @@ function: {
         if (typeof(GM_getValue('menu_ruleUpdateTime', '')) == 'string') {update = true; if (scriptHandler != 'AdGuard') {alert('请点击【确定】开始首次获取【外置翻页规则】（大概几秒\n\n在此期间请不要 操作/跳转/关闭 当前网页~\n\n如果不小心没获取成功也没事，可以去脚本菜单中手动【更新外置翻页规则】即可（浏览器右上角 Tampermonkey 扩展图标内的脚本菜单\n\n\n另外，想要【临时暂停翻页】请点击左下角悬浮的【页码】按钮\n\n如果每次打开网页都会看到该提示，说明你的 油猴脚本管理器与本脚本之间 存在兼容性问题，请更换其他试试！');} else {urlArr2 = urlArr}}
 
         if (update) { // 手动更新（或安装后首次更新）
-            GM_notification({text: '🔄 更新外置翻页规则中，请勿操作网页...', timeout: 5000});
+            notify('🔄 更新外置翻页规则中，请勿操作网页...', {timeout: 5000});
             getRulesUrl_(true);
         } else if (parseInt(+new Date()/1000) - GM_getValue('menu_ruleUpdateTime', 0) > 5184000) {
             getRulesUrl_();
@@ -1150,7 +1154,7 @@ function: {
 
         function getRulesUrl_(n = false, url) {
             if (n) {url = urlArr2[Math.floor(Math.random()*urlArr2.length)];} else {url = urlArr[Math.floor(Math.random()*urlArr.length)];}
-            if (url === undefined) {GM_notification({text: '❌ 所有更新地址均以试过，已无可用地址，请联系作者解决...', timeout: 5000}); return}
+            if (url === undefined) {notify('❌ 所有更新地址均以试过，已无可用地址，请联系作者解决...', {timeout: 5000}); return}
             //console.log(url); return
             GM_xmlhttpRequest({
                 url: url,
@@ -1176,26 +1180,26 @@ function: {
                             pausePageEvent(); // 左键双击网页空白处暂停翻页
                             pageLoading(); // 自动无缝翻页
 
-                            if (n) GM_notification({text: '✅ 已更新外置翻页规则！\n如果依然无法翻页，说明还不支持当前网页，点击此处提交申请~', timeout: 5000, onclick: function(){GM_openInTab('https://github.com/XIU2/UserScript#xiu2userscript', {active: true,insert: true,setParent: true});GM_openInTab('https://greasyfork.org/zh-CN/scripts/419215/feedback', {active: true,insert: true,setParent: true});}});
+                            if (n) notify('✅ 已更新外置翻页规则！\n如果依然无法翻页，说明还不支持当前网页，点击此处提交申请~', {timeout: 5000, onclick: function(){GM_openInTab('https://github.com/XIU2/UserScript#xiu2userscript', {active: true,insert: true,setParent: true});GM_openInTab('https://greasyfork.org/zh-CN/scripts/419215/feedback', {active: true,insert: true,setParent: true});}});
                         } else {
                             console.log('URL：' + url, response);
-                            GM_notification({text: '❌ 为空！更新失败，请再试几次...\n如果依然更新失败，请联系作者解决...', timeout: 5000});
+                            notify('❌ 为空！更新失败，请再试几次...\n如果依然更新失败，请联系作者解决...', {timeout: 5000});
                             if (n) {urlArr2.splice(urlArr2.indexOf(url), 1)} else {urlArr.splice(urlArr.indexOf(url), 1)}
                         }
                     } catch (e) {
                         console.log('URL：' + url, e);
-                        GM_notification({text: '❌ 报错！更新失败，请再试几次...\n如果依然更新失败，请联系作者解决...', timeout: 5000});
+                        notify('❌ 报错！更新失败，请再试几次...\n如果依然更新失败，请联系作者解决...', {timeout: 5000});
                         if (n) {urlArr2.splice(urlArr2.indexOf(url), 1)} else {urlArr.splice(urlArr.indexOf(url), 1)}
                     }
                 },
                 onerror: function (response) {
                     console.log('URL：' + url, response)
-                    GM_notification({text: '❌ 错误！更新失败，请再试几次...\n如果依然更新失败，请联系作者解决...', timeout: 5000});
+                    notify('❌ 错误！更新失败，请再试几次...\n如果依然更新失败，请联系作者解决...', {timeout: 5000});
                     if (n) {urlArr2.splice(urlArr2.indexOf(url), 1)} else {urlArr.splice(urlArr.indexOf(url), 1)}
                 },
                 ontimeout: function (response) {
                     console.log('URL：' + url, response)
-                    GM_notification({text: '❌ 超时！更新失败，请再试几次...\n如果依然更新失败，请联系作者解决...', timeout: 5000});
+                    notify('❌ 超时！更新失败，请再试几次...\n如果依然更新失败，请联系作者解决...', {timeout: 5000});
                     if (n) {urlArr2.splice(urlArr2.indexOf(url), 1)} else {urlArr.splice(urlArr.indexOf(url), 1)}
                 }
             })
@@ -1703,6 +1707,12 @@ function: {
                 },
                 timeout: 5000,
                 onload: function (response) {
+                    if (response.status >= 400) { // HTTP 错误页（如 429 限流、人机验证页）不能当正常内容解析，并允许稍后重试
+                        setTimeout(function(){curSite.pageUrl = '';}, 3000)
+                        console.log('URL：' + url, response)
+                        notify('❌ 获取下一页失败（HTTP ' + response.status + '），可 3 秒后再次滚动网页重试...', {timeout: 5000});
+                        return
+                    }
                     try {
                         //console.log('URL：' + url, '最终 URL：' + response.finalUrl, '返回内容：' + response.responseText, response)
                         processElems(createDocumentByString((new TextDecoder((document.characterSet||document.charset||document.inputEncoding))).decode(response.response)));
@@ -1712,13 +1722,14 @@ function: {
                     }
                 },
                 onerror: function (response) {
+                    setTimeout(function(){curSite.pageUrl = '';}, 3000)
                     console.log('URL：' + url, response)
-                    GM_notification({text: '❌ 获取下一页失败...', timeout: 5000});
+                    notify('❌ 获取下一页失败，可 3 秒后再次滚动网页重试...', {timeout: 5000});
                 },
                 ontimeout: function (response) {
                     setTimeout(function(){curSite.pageUrl = '';}, 3000)
                     console.log('URL：' + url, response)
-                    GM_notification({text: '❌ 获取下一页超时，可 3 秒后再次滚动网页重试（或尝试刷新网页）...', timeout: 5000});
+                    notify('❌ 获取下一页超时，可 3 秒后再次滚动网页重试（或尝试刷新网页）...', {timeout: 5000});
                 }
             });
         } else {
@@ -1732,6 +1743,12 @@ function: {
 
             xhr.timeout = 5000;
             xhr.onload = function() {
+                if (xhr.status >= 400) { // HTTP 错误页（如 429 限流、人机验证页）不能当正常内容解析，并允许稍后重试
+                    setTimeout(function(){curSite.pageUrl = '';}, 3000)
+                    console.log('URL：' + url, xhr.status, xhr.statusText)
+                    notify('❌ 获取下一页失败（HTTP ' + xhr.status + '），可 3 秒后再次滚动网页重试...', {timeout: 5000});
+                    return
+                }
                 try {
                     //console.log('URL：' + url, '最终 URL：' + xhr.responseURL, '返回内容：' + xhr.responseText)
                     processElems(createDocumentByString(xhr.responseText));
@@ -1740,13 +1757,14 @@ function: {
                 }
             };
             xhr.onerror = function() {
+                setTimeout(function(){curSite.pageUrl = '';}, 3000)
                 console.log('URL：' + url, xhr.statusText)
-                GM_notification({text: '❌ 获取下一页失败...', timeout: 5000});
+                notify('❌ 获取下一页失败，可 3 秒后再次滚动网页重试...', {timeout: 5000});
             };
             xhr.ontimeout = function() {
                 setTimeout(function(){curSite.pageUrl = '';}, 3000)
                 console.log('URL：' + url, xhr.statusText)
-                GM_notification({text: '❌ 获取下一页超时，可 3 秒后再次滚动网页重试（或尝试刷新网页）...', timeout: 5000});
+                notify('❌ 获取下一页超时，可 3 秒后再次滚动网页重试（或尝试刷新网页）...', {timeout: 5000});
             };
             xhr.send();
         }
@@ -1796,12 +1814,12 @@ function: {
             onerror: function (response) {
                 setTimeout(function(){curSite.pageUrl = '';}, 3000)
                 console.log('URL：' + url, response)
-                GM_notification({text: '❌ 获取下一页失败，可 3 秒后再次滚动网页重试（或尝试刷新网页）...', timeout: 5000});
+                notify('❌ 获取下一页失败，可 3 秒后再次滚动网页重试（或尝试刷新网页）...', {timeout: 5000});
             },
             ontimeout: function (response) {
                 setTimeout(function(){curSite.pageUrl = '';}, 3000)
                 console.log('URL：' + url, response)
-                GM_notification({text: '❌ 获取下一页超时，可 3 秒后再次滚动网页重试（或尝试刷新网页）...', timeout: 5000});
+                notify('❌ 获取下一页超时，可 3 秒后再次滚动网页重试（或尝试刷新网页）...', {timeout: 5000});
             }
         });
     }
@@ -1952,6 +1970,24 @@ function: {
                         pageE = curSite.function.bF(pageE);
                     }
                 }
+            }
+
+            // 跳过与当前网页中已有样式完全相同的 <style>/<link>，避免翻页越多重复样式越多（如 Google 每页会带十几个 style）
+            if (pageE.length) {
+                const styleTexts = new Set(getAllCSS('style').map(function (one) {return one.textContent;})),
+                      styleLinks = new Set(getAllCSS('link[rel~="stylesheet"][href]').map(function (one) {return one.getAttribute('href');}));
+                pageE = pageE.filter(function (one) {
+                    if (one.tagName === 'STYLE') {
+                        const text = one.textContent;
+                        if (!text || styleTexts.has(text)) return false;
+                        styleTexts.add(text); return true;
+                    } else if (one.tagName === 'LINK' && one.rel && one.rel.indexOf('stylesheet') !== -1 && one.getAttribute('href')) {
+                        const href = one.getAttribute('href');
+                        if (styleLinks.has(href)) return false;
+                        styleLinks.add(href); return true;
+                    }
+                    return true;
+                });
             }
 
             // 强制新标签页打开链接
@@ -2298,6 +2334,22 @@ function: {
             }
             return true
         } else if (curSite.pager.replaceE !== undefined) {console.log(pageE,oE,rE)}
+
+        // 兜底：replaceE 命中数量不一致（多为网站改版）时，退而更新 nextL 元素本身，
+        // 保证「下一页」链接仍能被下一轮 checkURL 找到，避免翻页静默停在同一页
+        if (typeof curSite.pager.nextL === 'string' && curSite.pager.nextL.search(/^js;/i) !== 0) {
+            let oNext = getOne(curSite.pager.nextL),
+                rNext = getOne(curSite.pager.nextL, pageE, pageE)
+            if (oNext && rNext && rNext !== oNext) {
+                if (oNext.tagName === 'A' && rNext.getAttribute('href')) { // <a> 元素直接同步链接（保留网页自身绑定的事件）
+                    oNext.setAttribute('href', rNext.getAttribute('href'))
+                } else { // 其他元素（按钮、包裹层等）整体替换
+                    oNext.outerHTML = rNext.outerHTML
+                }
+                console.log('[自动无缝翻页] replaceE 命中数量不一致，已改为直接更新 nextL 元素以继续翻页')
+                return true
+            }
+        }
         return false
     }
     // 添加历史记录
@@ -2624,7 +2676,7 @@ function: {
         if (curSite.SiteTypeID === 0) return
         if (curSite.pager && curSite.pager.type == 5) window.top.document.xiu_pausePage = pausePage
         document.body.addEventListener('dblclick', function () {
-            if (pausePage) {GM_notification({text: `❌ 已暂停本页 [自动无缝翻页]\n    （再次双击可恢复）`, timeout: 2000});} else {GM_notification({text: `✅ 已恢复本页 [自动无缝翻页]\n    （再次双击可暂停）`, timeout: 2000});}
+            if (pausePage) {notify(`❌ 已暂停本页 [自动无缝翻页]\n    （再次双击可恢复）`, {timeout: 2000});} else {notify(`✅ 已恢复本页 [自动无缝翻页]\n    （再次双击可暂停）`, {timeout: 2000});}
             if (document.querySelector('#Autopage_number')) { // 如果同时开启了左下角页码功能，则模拟点击（为了数字变成红色+斜体）
                 document.querySelector('#Autopage_number').shadowRoot.querySelector('#Autopage_number_button').click();
             } else {
@@ -2885,6 +2937,65 @@ function: {
         } else {
             location.reload();}
     };
+    // 通知方式名称
+    function notificationName(v) {return v === 'system' ? '系统通知' : v === 'console' ? '仅控制台' : '页面轻提示'}
+    // 切换通知方式：页面轻提示 → 系统通知 → 仅控制台
+    function menu_notification_switch() {
+        let list = ['toast', 'system', 'console'], now = GM_getValue('menu_notification', 'toast');
+        let next = list[(Math.max(list.indexOf(now), 0) + 1) % list.length];
+        GM_setValue('menu_notification', next);
+        registerMenuCommand(); // 重新注册脚本菜单
+        notify('通知方式已切换为：' + notificationName(next), {timeout: 2000});
+    }
+    // 通知统一入口：默认页面右下角轻提示，不打扰系统通知栏
+    function notify(text, options) {
+        options = options || {};
+        let mode = GM_getValue('menu_notification', 'toast');
+        if (mode === 'console') {console.log('[自动无缝翻页] ' + text); return}
+        if (mode === 'system' && typeof GM_notification === 'function') {
+            GM_notification({text: text, timeout: options.timeout || 5000, onclick: options.onclick});
+            return
+        }
+        showToast(text, options);
+    }
+    // 页面内轻提示：Shadow DOM 避免网页样式干扰，固定底部居中，自动淡出，不阻塞操作
+    let toast_ = {timer: 0, text: '', time: 0, count: 0};
+    function showToast(text, options) {
+        try {
+            let doc;
+            try {doc = window.top.document;} catch (e) {doc = document}
+            let host = doc.getElementById('Autopage_toast');
+            if (!host) {
+                host = doc.createElement('div');
+                host.id = 'Autopage_toast';
+                host.style.cssText = 'all: initial !important; position: fixed !important; left: 50% !important; bottom: 20px !important; transform: translateX(-50%) !important; z-index: 2147483647 !important; pointer-events: none !important;';
+                let shadow = host.attachShadow({mode: 'open'});
+                shadow.innerHTML = '<style>#Autopage_toast_box {max-width: min(420px, calc(100vw - 32px)); padding: 9px 13px; box-sizing: border-box; border-radius: 10px; background: rgba(24,26,30,.92); color: #fff; font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.3); white-space: pre-wrap; word-break: break-word; opacity: 0; transform: translateY(8px); transition: opacity .22s ease, transform .22s ease; -webkit-user-select: none; user-select: none;} #Autopage_toast_box.show {opacity: 1; transform: none;} #Autopage_toast_box[data-type="error"] {border-left: 3px solid #ff7043;} #Autopage_toast_box[data-type="success"] {border-left: 3px solid #66bb6a;} @media (prefers-reduced-motion: reduce) {#Autopage_toast_box {transition: none;}}</style><div id="Autopage_toast_box" role="status" aria-live="polite"></div>';
+                doc.documentElement.appendChild(host);
+            }
+            let box = host.shadowRoot.getElementById('Autopage_toast_box');
+            const hide = function () {box.classList.remove('show');};
+            if (text === toast_.text && Date.now() - toast_.time < 30000) { // 同一提示 30 秒内不重复弹出，只累计次数
+                toast_.count++;
+                if (box.classList.contains('show')) box.textContent = text + '（×' + toast_.count + '）';
+                return
+            }
+            toast_ = {timer: toast_.timer, text: text, time: Date.now(), count: 1};
+            box.textContent = text;
+            box.dataset.type = options.type || (/^✅/.test(text) ? 'success' : /^❌/.test(text) ? 'error' : '');
+            if (typeof options.onclick === 'function') {
+                box.style.pointerEvents = 'auto'; box.style.cursor = 'pointer';
+                box.onclick = function () {hide(); options.onclick()};
+            } else {
+                box.style.pointerEvents = 'none'; box.onclick = null;
+            }
+            box.classList.add('show');
+            clearTimeout(toast_.timer);
+            toast_.timer = setTimeout(hide, options.timeout || 2600);
+        } catch (e) { // 万一网页环境不允许插入（如跨域 iframe），退回控制台
+            console.log('[自动无缝翻页] ' + text);
+        }
+    }
     // 生成 SiteTypeID
     function setSiteTypeID() {
         let num = 0
