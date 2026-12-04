@@ -1604,55 +1604,22 @@ function: {
     // --------------------------------------------------------
 
 
-    // [Google] AI 概览/对话展开时，页面会被 AI 对话区域频繁重排（高度骤变、自动回顶），
-    // 这会误触发翻页，因此在此期间暂停自动加载，等对话收起后自动恢复。
-    // 判断分为三层，尽量不依赖 Google 易变的文案/内部 ID：
-    //   1. 布局层：页面高度短时间骤降（正常翻页插入只会增加高度）→ 视为重排，暂停触发
-    //   2. 结构层：结果区域 #rcnt 内出现除顶部搜索框以外的可见输入框（textarea/contenteditable）
-    //   3. 兜底层：AI 对话输入框的 aria-label/placeholder 文案，或 AI 模式侧栏可见
+    // [Google] AI 概览展开/对话流式输出时，页面会被频繁重排（高度骤降、自动回顶），
+    // 这会误触发翻页，因此在检测到布局骤变后短暂暂停自动加载。
+    // 注意：不能用「AI 输入框是否可见」来判断——普通搜索结果页默认就带 AI 概览输入框，
+    // 那样会导致正常翻页被整体拦掉；其 class 也会在 pxVKA / ITIRGe 之间变化，同样不可靠。
     let googleAI_lastDocH = 0,
-        googleAI_layoutHold = 0;
-    function googleAIChatOpen() {
+        googleAI_holdUntil = 0;
+    function googleAIPausePaging() {
         if (!/(^|\.)google\./.test(location.hostname)) return false;
-        let now = Date.now();
-
         // AI 模式 URL（含脚本匹配后由 Google SPA 改出来的情况）
         if (/[?&]udm=50(&|$)/.test(location.search)) return true;
-
-        let isVisible = function (el) {
-            if (!el) return false;
-            let rect = el.getBoundingClientRect();
-            return rect.width > 0 && rect.height > 0 && getComputedStyle(el).visibility !== 'hidden';
-        };
-
-        // 1. 布局层：高度骤降后短暂暂停（AI 对话展开/流式回答/收起都会触发重排）
-        let docH = document.documentElement.scrollHeight;
-        if (googleAI_lastDocH && docH < googleAI_lastDocH - 600) googleAI_layoutHold = now + 1500;
+        let now = Date.now(),
+            docH = document.documentElement.scrollHeight;
+        // 正常翻页插入只会让页面变高；高度骤降 >600px 基本只可能是 Google 的重排
+        if (googleAI_lastDocH && docH < googleAI_lastDocH - 600) googleAI_holdUntil = now + 3000;
         googleAI_lastDocH = docH;
-        if (now < googleAI_layoutHold) return true;
-
-        // 2. 结构层：结果区域内除顶部搜索框外的可见输入框（不依赖文案）
-        let boxes = document.querySelectorAll('#rcnt textarea, #rcnt [contenteditable="true"][role="textbox"], #rcnt [contenteditable="true"]');
-        for (let i = 0; i < boxes.length; i++) {
-            let el = boxes[i];
-            if (el.id === 'APjFqb' || (el.classList && el.classList.contains('gLFyf'))) continue; // 顶部搜索框
-            if (isVisible(el)) return true;
-        }
-
-        // 3. 兜底层：AI 对话输入框文案（兼容输入框不在 #rcnt 内的情况）
-        let inputs = document.querySelectorAll('textarea, [contenteditable="true"][role="textbox"]');
-        for (let i = 0; i < inputs.length; i++) {
-            let el = inputs[i],
-                label = (el.getAttribute('aria-label') || '') + ' ' + (el.getAttribute('placeholder') || '');
-            if (!/尽情提问|Ask anything|Ask a follow|继续提问|向 ?AI ?提问/i.test(label)) continue;
-            if (isVisible(el)) return true;
-        }
-
-        // AI 模式侧栏（对话进行中）
-        let panel = document.getElementById('aim-lhs-panel-threads-view-container');
-        if (isVisible(panel)) return true;
-
-        return false;
+        return now < googleAI_holdUntil;
     }
 
     // 自动无缝翻页
@@ -1672,7 +1639,7 @@ function: {
             // 下滑 且 未暂停翻页 且 SiteTypeID > 0 时，才准备翻页
             if (direction != 'down' || !pausePage || curSite.SiteTypeID == 0) return
             // Google AI 概览/对话展开期间暂停翻页（避免被其页面重排误触发）
-            if (googleAIChatOpen()) return
+            if (googleAIPausePaging()) return
 
             // 翻页模式 5 且为框架内时，要判断顶层是否通过页码暂停翻页了
             if (curSite.pager.type == 5 && self != top && window.top.document.xiu_pausePage == false) return
