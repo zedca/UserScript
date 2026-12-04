@@ -50,7 +50,7 @@
 			"pageE": "id('rso')/div | id('search')/div[not(.//div[@id='rso'])] | //style[not(contains(text(),'table,div,span,p{display:none}'))] | //body//script[@nonce][not(@src)][contains(text(),'_setImagesSrc')]",
 			"replaceE": "#navcnt,#rcnt div[role='navigation'],#botstuff div[role='navigation'],#main>footer>div:first-child",
 			"scriptT": 2,
-			"scrollD": 2500
+			"scrollD": 3000
 		}
 	},
 	"必应搜索 + 手机版": {

@@ -127,7 +127,7 @@
         ['menu_pause_page', '左键双击网页空白处暂停翻页', '左键双击网页空白处暂停翻页', false],
         ['menu_history', '添加历史记录+修改地址/标题', '添加历史记录+修改地址/标题', true],
         ['menu_rules', '更新外置翻页规则 (定期自动)', '更新外置翻页规则 (定期自动)', {}],
-        ['menu_customRules', '自定义翻页规则', '自定义翻页规则', {}],
+        ['menu_customRules', '自定义 / 查看翻页规则', '自定义 / 查看翻页规则', {}],
         ['menu_notification', '通知方式：页面轻提示', '通知方式：系统通知', 'toast'] // toast | system | console
     ], menuId = [], webType = 0, curSite = {SiteTypeID: 0}, DBSite, DBSite2, DBSiteNow, pausePage = true, pageNum = {now: 1, _now: 1}, urlC = false, nowLocation = '', lp = location.pathname, scriptHandler;
     urlArr.push(...urlArr2); // 合并数组
@@ -164,7 +164,7 @@
                     if (webType === 0) {
                         menuId[0] = GM_registerMenuCommand('❌ 当前网页暂不支持 [点击申请] (或无需翻页)', function(){GM_openInTab('https://github.com/XIU2/UserScript#xiu2userscript', {active: true,insert: true,setParent: true});GM_openInTab('https://greasyfork.org/zh-CN/scripts/419215/feedback', {active: true,insert: true,setParent: true});});
                         menuId[1] = GM_registerMenuCommand('🔄 更新外置翻页规则 (定期自动)', function(){getRulesUrl(true)});
-                        menuId[2] = GM_registerMenuCommand('#️⃣ 自定义翻页规则', function(){customRules()});
+                        menuId[2] = GM_registerMenuCommand('#️⃣ 自定义 / 查看翻页规则', function(){customRules()});
                         //console.info('[自动无缝翻页] - 暂不支持当前网页 [ ' + location.href + ' ]，申请支持: https://github.com/XIU2/UserScript / https://greasyfork.org/zh-CN/scripts/419215/feedback');
                         return
                     } else if (webType === -1) {
@@ -2694,7 +2694,9 @@ function: {
         let customRules = customStringify(GM_getValue('menu_customRules', {}))
         if (customRules == '{}') customRules = '{\n    \n}'; // 引导用户插入规则的位置
         let _html = `<style>* {font-family: system-ui !important;}</style><div style="left: 0; right: 0; top: 0; bottom: 0; width: 100%; height: 100%; margin: auto; padding: 25px 10px 10px 10px; position: fixed; opacity: 0.95; z-index: 9999999; background-color: #eee; color: #222; font-size: 14px; overflow: scroll; text-align: left;-webkit-touch-callout: text !important;-webkit-user-select: text !important;-khtml-user-select: text !important;-moz-user-select: text !important;-ms-user-select: text !important;user-select: text !important;">
-<h3 style="font-size: 22px;overflow: hidden;text-overflow: ellipsis;white-space: nowrap;"><strong># 自定义翻页规则（优先级最高，会覆盖同名的外置翻页规则）-【将规则插入默认的 <code>{ }</code> 中间】</strong></h3>
+<h3 style="font-size: 22px;overflow: hidden;text-overflow: ellipsis;white-space: nowrap;"><strong># 自定义 / 查看翻页规则（优先级最高，会覆盖同名的外置翻页规则）-【将规则插入默认的 <code>{ }</code> 中间】</strong></h3>
+<details open><summary style="cursor: pointer;overflow: hidden;text-overflow: ellipsis;white-space: nowrap;"><kbd><strong>「 当前网页使用的翻页规则 」</strong></kbd> <span id="Autopage_customRules_currentName"></span></summary>
+<pre id="Autopage_customRules_current" class="notranslate" style="overflow-y: scroll; overflow-x: hidden; max-height: 300px; word-break: break-all; white-space: pre-wrap;user-select: auto;"> </pre></details>
 <details><summary style="cursor: pointer;overflow: hidden;text-overflow: ellipsis;white-space: nowrap;"><kbd><strong>「 点击展开 查看规则示例 」（为了避免需要的时候还要找，我干脆把常用规则都一股脑塞进去了）</strong></kbd></summary>
 <ul style="list-style: disc; margin-left: 35px;">
 <li>翻页规则为 JSON 格式，因此大家需要多少<strong>了解一点 JSON 的基本格式</strong>（主要就是末尾逗号、转义、双引号等）。</li>
@@ -2783,6 +2785,29 @@ function: {
         document.documentElement.style.overflow = document.body.style.overflow = 'hidden'; // 避免网页本身滚动
         getCSS('#Autopage_customRules_textarea', shadowRoot).textContent = customRules; // 单独插入自定义规则，避免被 insertAdjacentHTML 语义化 HTML 标签
         getCSS('#Autopage_customRules_all', shadowRoot).textContent = customStringify(DBSite2); // 单独插入全部规则列表，避免被 insertAdjacentHTML 语义化 HTML 标签
+        // 当前网页实际使用的翻页规则（DBSite 中 SiteTypeID 唯一，可反查规则名）
+        let nowRule = '';
+        if (curSite.SiteTypeID !== 0 && DBSite) {
+            for (let now in DBSite) {
+                if (DBSite[now].SiteTypeID === curSite.SiteTypeID) {nowRule = now; break}
+            }
+        }
+        let nowRuleName = getCSS('#Autopage_customRules_currentName', shadowRoot),
+            nowRuleText = getCSS('#Autopage_customRules_current', shadowRoot);
+        if (nowRule) {
+            let _custom = GM_getValue('menu_customRules', {}), _external = GM_getValue('menu_rules', {});
+            if (Object.prototype.toString.call(_custom) !== '[object Object]') _custom = {};
+            if (Object.prototype.toString.call(_external) !== '[object Object]') _external = {};
+            let nowSource = (Object.prototype.hasOwnProperty.call(_custom, nowRule)) ? '自定义规则'
+                          : (Object.prototype.hasOwnProperty.call(_external, nowRule)) ? '外置规则' : '内置规则';
+            nowRuleName.textContent = `规则名：${nowRule}（来源：${nowSource}）`;
+            let showRule = JSON.parse(JSON.stringify(curSite, function (_key, value) {return typeof value === 'function' ? '/* Function */ ' + value.toString() : value;}));
+            delete showRule.SiteTypeID; // 内部标识，查看时隐藏
+            nowRuleText.textContent = customStringify(showRule);
+        } else {
+            nowRuleName.textContent = '未匹配到规则';
+            nowRuleText.textContent = '当前网页没有匹配到可查看的翻页规则（可能暂不支持该网页，或规则由脚本内部通用逻辑动态生成）。';
+        }
         //let b=Object.entries(DBSite2)
         //for (var i = 0; i < b.length; i++) {console.log(b[i][0], b[i][1].host);}
         // 点击事件
