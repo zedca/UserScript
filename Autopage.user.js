@@ -3,8 +3,8 @@
 // @name:zh-CN   自动无缝翻页
 // @name:zh-TW   自動無縫翻頁
 // @name:ru      Автостраничник
-// @version      6.6.75
-// @author       X.I.U
+// @version      1.0.1
+// @author       Modified by: Zed | Original Author: X.I.U
 // @description  ⭐Append the next page content to the bottom seamlessly (like a waterfall, Unlimited scrolling, no need to manually click on the next page) ⭐, support various forums, social networking, games, comics, novels, academics, search engines (Google, Bing, Yahoo...) and other websites~
 // @description:zh-CN  ⭐无缝加载 下一页内容 至网页底部（类似瀑布流，无限滚动，无需手动点击下一页）⭐，支持各论坛、社交、游戏、漫画、小说、学术、搜索引擎(Google、Bing、Yahoo...) 等网站~
 // @description:zh-TW  ⭐無縫加載 下一頁內容 至網頁底部（類似瀑布流，无限滚动，無需手働點擊下一頁）⭐，支持各論壇、社交、遊戲、漫畫、小說、學術、搜索引擎(Google、Bing、Yahoo...) 等網站~
@@ -86,6 +86,8 @@
 // @exclude      https://*.guazi.com/*
 // @exclude      https://*.liepin.com/*
 // @exclude      https://*.58.com/*
+// @downloadURL  https://github.com/zedca/UserScript/raw/master/Autopage.user.js
+// @updateURL    https://github.com/zedca/UserScript/raw/master/Autopage.user.js
 // ==/UserScript==
 
 (function() {
